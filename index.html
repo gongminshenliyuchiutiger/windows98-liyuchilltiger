@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Windows 98 - Liyuchiutiger Gongminshen</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- 自訂 CSS -->
+  <link rel="stylesheet" href="style.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            winBg: '#c0c0c0',
+            winTeal: '#008080',
+            winGray: '#808080',
+            winBlueActive: '#000080',
+            winBlueLight: '#1084d0',
+            winBlueInactive: '#808080',
+            winBlueInactiveLight: '#b5b5b5',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#008080] h-screen w-screen overflow-hidden font-mono relative flex flex-col">
+
+  <!-- ================= XYZZY 作弊透視模式指示燈 ================= -->
+  <div id="xyzzy-indicator" class="fixed top-0 left-0 w-2 h-2 z-[99999] hidden rounded-full shadow-lg border border-black/40"></div>
+
+  <!-- ================= 模擬開機啟動畫面 (Boot Screen) ================= -->
+  <div id="boot-screen" class="absolute inset-0 bg-black z-[9999] flex flex-col justify-between items-center py-12 select-none">
+    <div class="w-full max-w-[500px] flex flex-col items-center justify-center flex-grow text-white px-6">
+      <div class="w-24 h-24 mb-6 animate-pulse">
+        <svg viewBox="0 0 16 16" class="w-full h-full">
+          <path d="M2 2 L7 3.5 L7 8 L2 8 Z" fill="#ff2d55"/>
+          <path d="M8 3.7 L14 2 L14 8 L8 8 Z" fill="#4cd964"/>
+          <path d="M2 9 L7 9 L7 13.5 L2 12.5 Z" fill="#007aff"/>
+          <path d="M8 9 L14 9 L14 13 L8 12.3 Z" fill="#ffcc00"/>
+        </svg>
+      </div>
+      
+      <div class="text-center font-sans tracking-wide">
+        <div class="text-4xl font-extrabold italic text-white flex items-center justify-center gap-1">
+          Microsoft <span class="text-gray-200">Windows</span><span class="text-[#ff4500] font-sans not-italic font-black text-5xl">98</span>
+        </div>
+        <div class="w-48 h-[2px] bg-gradient-to-r from-transparent via-white to-transparent my-3"></div>
+        <div class="text-xs tracking-widest text-gray-400 font-bold uppercase">Personal Computer OS Environment</div>
+      </div>
+
+      <button id="boot-enter-btn" class="mt-8 win-outset-button px-6 py-2 text-black text-sm font-bold active:scale-95 transition-transform flex items-center gap-2">
+        <svg viewBox="0 0 16 16" class="w-4 h-4"><path d="M4 2 L12 8 L4 14 Z" fill="#000"/></svg>
+        <span>啟動 Liyuchiutiger OS 98</span>
+      </button>
+      <div class="text-[10px] text-gray-500 mt-2">啟動時將自動播放經典開機和弦樂音效</div>
+    </div>
+
+    <div class="w-full max-w-[320px] flex flex-col items-center space-y-4">
+      <div class="w-full h-4 bg-gray-900 border border-gray-700 relative overflow-hidden">
+        <div id="boot-progress-bar" class="h-full bg-gradient-to-r from-blue-600 via-sky-400 to-blue-600 w-16 absolute -left-16"></div>
+      </div>
+      <div class="text-center text-[11px] text-gray-500 font-sans">
+        <p>Copyright © 1981-1998 Microsoft Corporation.</p>
+        <p class="text-white/60 font-bold mt-1">Copyright © Liyuchiutiger Gongminshen</p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= 藍底白字當機畫面 (BSOD Screen) ================= -->
+  <div id="bsod-screen" class="absolute inset-0 bg-[#0000aa] z-[9999] hidden flex-col justify-center items-center text-white px-8 md:px-24 select-none font-mono text-left select-text">
+    <div class="max-w-[700px] w-full space-y-6">
+      <div class="bg-white text-[#0000aa] px-2 py-0.5 inline-block font-bold">Windows</div>
+      
+      <p class="leading-relaxed">
+        系統在 0x000F8A2D 遭遇致命錯誤例外。目前的應用程式已強制終止。<br>
+        執行位置: VXD VMM(01) + 00010E36，此為保護模式下核心執行緒崩潰。
+      </p>
+      
+      <div class="space-y-2 pl-4">
+        <p>* 按下 <span class="underline">任意鍵</span> 回到 Windows 98 桌面環境。</p>
+        <p>* 按下 <span class="underline">CTRL+ALT+DEL</span> 重啟您的電腦。未存檔的資訊將會遺失。</p>
+      </div>
+
+      <p class="animate-pulse">按下任意鍵以繼續執行系統並還原桌面 _</p>
+      
+      <div class="text-[10px] text-white/40 pt-12 text-center">
+        Liyuchiutiger OS 98 Fatal Crash System Simulator
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= 桌面區域 ================= -->
+  <div id="desktop" class="flex-grow w-full relative p-4 flex flex-col flex-wrap content-start items-start gap-6 select-none" style="height: calc(100vh - 40px);">
+    
+    <!-- 版權宣告背景浮水印 -->
+    <div class="absolute bottom-6 right-6 text-right opacity-30 pointer-events-none select-none text-white z-0">
+      <div class="text-2xl font-bold tracking-wider">Windows 98</div>
+      <div class="text-xs">Copyright © Liyuchiutiger Gongminshen</div>
+      <div class="text-xs">All Rights Reserved.</div>
+    </div>
+
+    <!-- 桌面快捷方式 -->
+    <!-- 我的電腦 -->
+    <div class="desktop-icon w-20 flex flex-col items-center text-center cursor-pointer group p-1 rounded hover:bg-[#000080]/30" data-target="win-mycomputer">
+      <div class="w-10 h-10 flex items-center justify-center mb-1 group-active:scale-95 transition-transform">
+        <svg viewBox="0 0 48 48" class="w-10 h-10">
+          <rect x="6" y="8" width="36" height="24" fill="#c0c0c0" stroke="#000" stroke-width="2"/>
+          <rect x="8" y="10" width="32" height="20" fill="#000" stroke="#fff" stroke-width="1"/>
+          <rect x="9" y="11" width="30" height="18" fill="#1084d0"/>
+          <path d="M12 25 Q15 20 20 25 T30 25" fill="none" stroke="#fff" stroke-width="2"/>
+          <path d="M18 32 L30 32 L34 38 L14 38 Z" fill="#808080" stroke="#000" stroke-width="2"/>
+          <rect x="20" y="32" width="8" height="3" fill="#c0c0c0" stroke="#000" stroke-width="2"/>
+          <line x1="16" y1="36" x2="20" y2="36" stroke="#000" stroke-width="1"/>
+          <circle cx="30" cy="36" r="1" fill="#00ff00"/>
+        </svg>
+      </div>
+      <span class="text-white text-xs px-1 leading-tight break-all drop-shadow-[1px_1px_1px_rgba(0,0,0,1)] text-shadow-sm font-sans select-none pointer-events-none group-[.icon-selected]:bg-winBlueActive">我的電腦</span>
+    </div>
+
+    <!-- Internet Explorer -->
+    <div class="desktop-icon w-20 flex flex-col items-center text-center cursor-pointer group p-1 rounded hover:bg-[#000080]/30" data-target="win-ie">
+      <div class="w-10 h-10 flex items-center justify-center mb-1 group-active:scale-95 transition-transform">
+        <svg viewBox="0 0 48 48" class="w-10 h-10">
+          <path d="M 24 6 C 13.5 6 6 14 6 24 C 6 34.5 14 42 24.5 42 C 32.5 42 38.5 37 41.5 30 L 32.5 30 C 30.5 33 27.5 34.5 24.5 34.5 C 19.5 34.5 15.5 30.5 15.5 24.5 L 42 24.5 C 42.2 23.5 42.2 22 42.2 21 C 42.2 12.5 35 6 24 6 Z M 16 19.5 C 17.5 14.5 20.5 12.5 24.5 12.5 C 28.5 12.5 31.5 14.5 32.5 19.5 L 16 19.5 Z" fill="#0050c0"/>
+          <path d="M 2 34 L 46 14 M 6 38 Q 24 16 42 10" fill="none" stroke="#ffcc00" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="text-white text-xs px-1 leading-tight break-all drop-shadow-[1px_1px_1px_rgba(0,0,0,1)] font-sans select-none pointer-events-none">Internet Explorer</span>
+    </div>
+
+    <!-- 踩地雷 -->
+    <div class="desktop-icon w-20 flex flex-col items-center text-center cursor-pointer group p-1 rounded hover:bg-[#000080]/30" data-target="win-minesweeper">
+      <div class="w-10 h-10 flex items-center justify-center mb-1 group-active:scale-95 transition-transform">
+        <svg viewBox="0 0 48 48" class="w-10 h-10">
+          <rect x="4" y="4" width="40" height="40" fill="#c0c0c0" stroke="#000" stroke-width="2"/>
+          <rect x="6" y="6" width="36" height="36" fill="#fff" stroke="#808080" stroke-width="2"/>
+          <rect x="8" y="8" width="32" height="32" fill="#c0c0c0"/>
+          <circle cx="24" cy="24" r="8" fill="#000"/>
+          <line x1="24" y1="10" x2="24" y2="38" stroke="#000" stroke-width="3"/>
+          <line x1="10" y1="24" x2="38" y2="24" stroke="#000" stroke-width="3"/>
+          <line x1="14" y1="14" x2="34" y2="34" stroke="#000" stroke-width="3"/>
+          <line x1="14" y1="34" x2="34" y2="14" stroke="#000" stroke-width="3"/>
+          <circle cx="21" cy="21" r="2.5" fill="#fff"/>
+          <path d="M12 12 L16 16 M32 12 L28 16" stroke="red" stroke-width="2"/>
+        </svg>
+      </div>
+      <span class="text-white text-xs px-1 leading-tight break-all drop-shadow-[1px_1px_1px_rgba(0,0,0,1)] font-sans select-none pointer-events-none">踩地雷</span>
+    </div>
+
+    <!-- 記事本 -->
+    <div class="desktop-icon w-20 flex flex-col items-center text-center cursor-pointer group p-1 rounded hover:bg-[#000080]/30" data-target="win-notepad">
+      <div class="w-10 h-10 flex items-center justify-center mb-1 group-active:scale-95 transition-transform">
+        <svg viewBox="0 0 48 48" class="w-10 h-10">
+          <rect x="8" y="4" width="32" height="40" fill="#fff" stroke="#000" stroke-width="2"/>
+          <rect x="10" y="6" width="28" height="36" fill="#fff"/>
+          <line x1="12" y1="12" x2="36" y2="12" stroke="#add8e6" stroke-width="1.5"/>
+          <line x1="12" y1="18" x2="36" y2="18" stroke="#add8e6" stroke-width="1.5"/>
+          <line x1="12" y1="24" x2="36" y2="24" stroke="#add8e6" stroke-width="1.5"/>
+          <line x1="12" y1="30" x2="36" y2="30" stroke="#add8e6" stroke-width="1.5"/>
+          <line x1="12" y1="36" x2="36" y2="36" stroke="#add8e6" stroke-width="1.5"/>
+          <line x1="16" y1="6" x2="16" y2="42" stroke="#ffb6c1" stroke-width="1"/>
+          <path d="M30 32 L38 24 L42 28 L34 36 Z" fill="#ffd700" stroke="#000" stroke-width="1"/>
+          <path d="M42 28 L40 30 L38 28 L40 26 Z" fill="#ffb6c1" stroke="#000" stroke-width="1"/>
+          <path d="M30 32 L28 34 L32 34 Z" fill="#000"/>
+        </svg>
+      </div>
+      <span class="text-white text-xs px-1 leading-tight break-all drop-shadow-[1px_1px_1px_rgba(0,0,0,1)] font-sans select-none pointer-events-none">記事本</span>
+    </div>
+
+    <!-- 效能監視器 -->
+    <div class="desktop-icon w-20 flex flex-col items-center text-center cursor-pointer group p-1 rounded hover:bg-[#000080]/30" data-target="win-monitor">
+      <div class="w-10 h-10 flex items-center justify-center mb-1 group-active:scale-95 transition-transform">
+        <svg viewBox="0 0 48 48" class="w-10 h-10">
+          <rect x="4" y="6" width="40" height="30" fill="#c0c0c0" stroke="#000" stroke-width="2"/>
+          <rect x="6" y="8" width="36" height="26" fill="#000" stroke="#fff" stroke-width="1"/>
+          <line x1="6" y1="15" x2="42" y2="15" stroke="#333" stroke-dasharray="2,2"/>
+          <line x1="6" y1="22" x2="42" y2="22" stroke="#333" stroke-dasharray="2,2"/>
+          <line x1="6" y1="29" x2="42" y2="29" stroke="#333" stroke-dasharray="2,2"/>
+          <line x1="15" y1="8" x2="15" y2="34" stroke="#333" stroke-dasharray="2,2"/>
+          <line x1="24" y1="8" x2="24" y2="34" stroke="#333" stroke-dasharray="2,2"/>
+          <line x1="33" y1="8" x2="33" y2="34" stroke="#333" stroke-dasharray="2,2"/>
+          <path d="M6 30 L12 25 L18 28 L24 15 L30 20 L36 10 L42 18" fill="none" stroke="#00ff00" stroke-width="2"/>
+          <rect x="16" y="36" width="16" height="4" fill="#808080" stroke="#000" stroke-width="2"/>
+          <rect x="12" y="40" width="24" height="4" fill="#c0c0c0" stroke="#000" stroke-width="2"/>
+        </svg>
+      </div>
+      <span class="text-white text-xs px-1 leading-tight break-all drop-shadow-[1px_1px_1px_rgba(0,0,0,1)] font-sans select-none pointer-events-none">效能監視器</span>
+    </div>
+
+    <!-- 時鐘與計時器 -->
+    <div class="desktop-icon w-20 flex flex-col items-center text-center cursor-pointer group p-1 rounded hover:bg-[#000080]/30" data-target="win-timer">
+      <div class="w-10 h-10 flex items-center justify-center mb-1 group-active:scale-95 transition-transform">
+        <svg viewBox="0 0 48 48" class="w-10 h-10">
+          <circle cx="24" cy="24" r="18" fill="#fff" stroke="#000" stroke-width="2"/>
+          <circle cx="24" cy="24" r="15" fill="#fff" stroke="#808080" stroke-width="1"/>
+          <line x1="24" y1="8" x2="24" y2="10" stroke="#000" stroke-width="2"/>
+          <line x1="24" y1="38" x2="24" y2="40" stroke="#000" stroke-width="2"/>
+          <line x1="8" y1="24" x2="10" y2="24" stroke="#000" stroke-width="2"/>
+          <line x1="38" y1="24" x2="40" y2="24" stroke="#000" stroke-width="2"/>
+          <line x1="24" y1="24" x2="24" y2="14" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+          <line x1="24" y1="24" x2="32" y2="24" stroke="#000" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="24" y1="24" x2="18" y2="30" stroke="red" stroke-width="1"/>
+          <circle cx="24" cy="24" r="2.5" fill="red"/>
+        </svg>
+      </div>
+      <span class="text-white text-xs px-1 leading-tight break-all drop-shadow-[1px_1px_1px_rgba(0,0,0,1)] font-sans select-none pointer-events-none">時鐘計時器</span>
+    </div>
+
+    <!-- 顯示內容 -->
+    <div class="desktop-icon w-20 flex flex-col items-center text-center cursor-pointer group p-1 rounded hover:bg-[#000080]/30" data-target="win-display-properties">
+      <div class="w-10 h-10 flex items-center justify-center mb-1 group-active:scale-95 transition-transform">
+        <svg viewBox="0 0 48 48" class="w-10 h-10">
+          <rect x="6" y="8" width="36" height="24" fill="#1084d0" stroke="#000" stroke-width="2"/>
+          <rect x="8" y="10" width="32" height="20" fill="#008080"/>
+          <path d="M14 32 L34 32 L38 38 L10 38 Z" fill="#c0c0c0" stroke="#000" stroke-width="2"/>
+          <line x1="18" y1="35" x2="30" y2="35" stroke="#000" stroke-width="2"/>
+        </svg>
+      </div>
+      <span class="text-white text-xs px-1 leading-tight break-all drop-shadow-[1px_1px_1px_rgba(0,0,0,1)] font-sans select-none pointer-events-none">顯示 內容</span>
+    </div>
+
+    <!-- 小畫家 -->
+    <div class="desktop-icon w-20 flex flex-col items-center text-center cursor-pointer group p-1 rounded hover:bg-[#000080]/30" data-target="win-paint">
+      <div class="w-10 h-10 flex items-center justify-center mb-1 group-active:scale-95 transition-transform">
+        <svg viewBox="0 0 48 48" class="w-10 h-10">
+          <path d="M6 14 C6 8, 20 6, 26 12 C30 16, 42 16, 42 24 C42 34, 30 40, 20 40 C10 40, 6 34, 6 24 Z" fill="#f5deb3" stroke="#8b4513" stroke-width="2"/>
+          <circle cx="14" cy="18" r="3.5" fill="#ff0000"/>
+          <circle cx="22" cy="16" r="3.5" fill="#00ff00"/>
+          <circle cx="30" cy="20" r="3.5" fill="#0000ff"/>
+          <circle cx="16" cy="30" r="3.5" fill="#ffff00"/>
+          <ellipse cx="32" cy="30" rx="3" ry="4" fill="#008080"/>
+          <path d="M30 10 L38 2 Q42 -2, 44 2 L46 4 Q48 8, 44 12 L36 20 Z" fill="#d2b48c" stroke="#000" stroke-width="1.5"/>
+          <path d="M44 2 L46 4 L42 8 L40 6 Z" fill="#808080"/>
+          <path d="M30 10 L33 13 L31 15 L28 12 Z" fill="#000"/>
+        </svg>
+      </div>
+      <span class="text-white text-xs px-1 leading-tight break-all drop-shadow-[1px_1px_1px_rgba(0,0,0,1)] font-sans select-none pointer-events-none">小畫家</span>
+    </div>
+
+    <!-- 吉祥物 LiyuChillGuy -->
+    <div id="mascot" class="mascot-container absolute z-[999] select-none touch-none" style="right: 50px; bottom: 80px; width: 120px; height: 120px;">
+      <img src="image/LiyuChillGuy.svg" alt="LiyuChillGuy" class="w-full h-full object-contain pointer-events-none" />
+      <div class="absolute -bottom-5 left-1/2 transform -translate-x-1/2 bg-yellow-100 border border-black text-[10px] px-1 whitespace-nowrap opacity-0 mascot-container:hover:opacity-100 transition-opacity">
+        ← 拖曳我！
+      </div>
+    </div>
+
+
+    <!-- ================= Clippy 大眼夾小助手 (全新極致精繪立體版) ================= -->
+    <div id="clippy" class="fixed z-[2500] select-none touch-none flex flex-col items-end cursor-grab active:cursor-grabbing" style="right: 190px; bottom: 80px; width: 110px;">
+      <!-- Clippy 泡泡對話框 -->
+      <div id="clippy-bubble" class="win-outset bg-[#ffffe1] text-black text-xs p-2.5 rounded shadow-lg border border-black max-w-[190px] mb-2 relative hidden leading-normal font-sans font-medium" style="box-shadow: 2px 2px 5px rgba(0,0,0,0.25);">
+        <div id="clippy-text">哈囉！我是大眼夾小助理！需要我的幫忙嗎？</div>
+        <div class="absolute bottom-[-8px] right-8 w-0 h-0 border-t-[8px] border-t-black border-x-[8px] border-x-transparent"></div>
+        <div class="absolute bottom-[-6px] right-8 w-0 h-0 border-t-[8px] border-t-[#ffffe1] border-x-[8px] border-x-transparent z-10"></div>
+      </div>
+
+      <!-- Clippy SVG 圖示 (高水準重繪：立體漸層迴紋針 + 黃色橫格背景紙 + 高亮立體眼) -->
+      <div class="w-24 h-24 mr-2">
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+          <defs>
+            <!-- 金屬漸層：營造迴紋針的銀色圓柱立體感 -->
+            <linearGradient id="clippy-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#b8b8c5"/>
+              <stop offset="20%" stop-color="#ffffff"/>
+              <stop offset="45%" stop-color="#6b6b7a"/>
+              <stop offset="70%" stop-color="#a3a3b5"/>
+              <stop offset="100%" stop-color="#404048"/>
+            </linearGradient>
+            <!-- 紙張微弱陰影 -->
+            <filter id="clippy-shadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="1.5" dy="1.5" stdDeviation="1.5" flood-color="#000000" flood-opacity="0.2"/>
+            </filter>
+          </defs>
+
+          <!-- 1. 後景：傾斜微曲的黃色橫格紙 -->
+          <path d="M 12,85 C 22,42 48,38 85,25 L 94,68 C 60,78 32,82 18,98 Z" fill="#fffeb0" stroke="#cdbe72" stroke-width="1.2" filter="url(#clippy-shadow)"/>
+          
+          <!-- 黃色紙張上的藍色橫格線 -->
+          <path d="M 18,48 C 34,44 54,39 84,32" fill="none" stroke="#add8e6" stroke-width="0.8"/>
+          <path d="M 16,57 C 32,53 52,48 87,41" fill="none" stroke="#add8e6" stroke-width="0.8"/>
+          <path d="M 14,66 C 30,62 50,57 89,50" fill="none" stroke="#add8e6" stroke-width="0.8"/>
+          <path d="M 12,75 C 28,71 48,66 91,59" fill="none" stroke="#add8e6" stroke-width="0.8"/>
+          
+          <!-- 黃色紙張左側 the 紅色垂直邊界線 -->
+          <path d="M 28,38 C 28,56 26,74 21,92" fill="none" stroke="#ffb6c1" stroke-width="1.2"/>
+
+          <!-- 2. 中景：迴紋針投影在黃紙上的半透明黑色陰影 -->
+          <path d="M 47,97 C 32,97 24,84 24,66 C 24,40 37,20 55,20 C 70,20 79,31 79,49 C 79,65 67,80 52,80 C 38,80 33,69 33,58 C 33,47 40,38 50,38 L 50,60" 
+                fill="none" stroke="rgba(0,0,0,0.15)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" transform="translate(2, 3)"/>
+
+          <!-- 3. 前景：立體銀色金屬迴紋針身體 -->
+          <path d="M 47,97 C 32,97 24,84 24,66 C 24,40 37,20 55,20 C 70,20 79,31 79,49 C 79,65 67,80 52,80 C 38,80 33,69 33,58 C 33,47 40,38 50,38 L 50,60" 
+                fill="none" stroke="url(#clippy-metal)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- 4. 立體雙眼睛 (白色眼球 + 黑色瞳孔 + 晶瑩白高光點) -->
+          <!-- 左眼球 -->
+          <ellipse cx="38" cy="44" rx="8" ry="10" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+          <!-- 左瞳孔 (預設向右上方看) -->
+          <circle id="clippy-eye-l" cx="39" cy="42" r="3.5" fill="#000000"/>
+          <!-- 左眼反光高亮點 -->
+          <circle cx="37.8" cy="40.8" r="1.2" fill="#ffffff"/>
+
+          <!-- 右眼球 (稍偏右，位置略低於左眼) -->
+          <ellipse cx="54" cy="45" rx="8" ry="10" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+          <!-- 右瞳孔 -->
+          <circle id="clippy-eye-r" cx="55" cy="43" r="3.5" fill="#000000"/>
+          <!-- 右眼反光高亮點 -->
+          <circle cx="53.8" cy="41.8" r="1.2" fill="#ffffff"/>
+
+          <!-- 5. 喜感表情黑粗眉毛 (活潑驚訝狀) -->
+          <path d="M 28,32 Q 37,25 44,30" fill="none" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M 48,31 Q 55,25 64,29" fill="none" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+
+    <!-- ================= 視窗系統 ================= -->
+
+    <!-- 1. 我的電腦 視窗 -->
+    <div id="win-mycomputer" class="window absolute win-outset flex flex-col min-w-[340px] w-[420px] h-[320px] hidden" style="left: 60px; top: 60px; z-index: 10;">
+      <div class="win-titlebar flex justify-between items-center px-1.5 py-1 select-none cursor-move">
+        <div class="flex items-center space-x-1.5 font-bold text-sm">
+          <svg viewBox="0 0 48 48" class="w-4 h-4"><rect x="6" y="8" width="36" height="24" fill="#c0c0c0" stroke="#fff" stroke-width="1"/><rect x="8" y="10" width="32" height="20" fill="#000"/><rect x="9" y="11" width="30" height="18" fill="#1084d0"/><path d="M18 32 L30 32 L34 38 L14 38 Z" fill="#808080" stroke="#000"/><rect x="20" y="32" width="8" height="3" fill="#c0c0c0" stroke="#000"/></svg>
+          <span class="title-text">我的電腦</span>
+        </div>
+        <div class="flex space-x-1">
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black pb-1.5 btn-minimize">_</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-maximize">🗖</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-close">X</button>
+        </div>
+      </div>
+      <div class="flex space-x-2 px-2 py-0.5 border-b border-gray-400 text-xs bg-[#c0c0c0]">
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">檔案(F)</span>
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">編輯(E)</span>
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">檢視(V)</span>
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">說明(H)</span>
+      </div>
+
+      <!-- 我的電腦 工具列 (後退與地址欄) -->
+      <div class="flex items-center px-2 py-1 border-b border-gray-400 text-xs bg-[#c0c0c0] gap-2 select-none">
+        <button id="mycomp-btn-back" class="win-outset-button px-2 py-0.5 disabled opacity-50 flex items-center gap-1" disabled>
+          <span class="text-[10px]">⬅</span><span>後退</span>
+        </button>
+        <div class="w-[1px] h-4 bg-gray-400 mx-0.5"></div>
+        <span class="text-gray-700 font-bold">網址(D):</span>
+        <div class="win-inset bg-white flex-grow flex items-center px-1.5 py-0.5 border border-gray-500">
+          <input type="text" id="mycomp-address-bar" class="w-full text-black bg-transparent outline-none select-text font-sans text-[11px]" value="我的電腦" readonly>
+        </div>
+      </div>
+
+      <div class="window-body p-4 flex-grow overflow-auto bg-white flex flex-col space-y-4 text-sm font-sans select-none relative" id="mycomp-content-area">
+        <!-- 初始檢視：系統屬性與磁碟機 -->
+        <div class="flex items-start space-x-4 border-b pb-4">
+          <div class="w-16 h-16 flex-shrink-0">
+            <svg viewBox="0 0 48 48" class="w-16 h-16"><rect x="6" y="8" width="36" height="24" fill="#c0c0c0" stroke="#000" stroke-width="2"/><rect x="8" y="10" width="32" height="20" fill="#000" stroke="#fff"/><rect x="9" y="11" width="30" height="18" fill="#1084d0"/><path d="M18 32 L30 32 L34 38 L14 38 Z" fill="#808080" stroke="#000"/><rect x="20" y="32" width="8" height="3" fill="#c0c0c0" stroke="#000"/></svg>
+          </div>
+          <div class="select-text">
+            <h2 class="text-base font-bold text-[#000080]">Liyuchiutiger OS 98</h2>
+            <p class="text-xs text-gray-600 mt-1">系統版本: Build 2026.07.20</p>
+            <p class="text-xs text-gray-600">註冊與服務給:</p>
+            <p class="text-xs font-bold pl-2 text-gray-800">Liyuchiutiger Gongminshen</p>
+            <p class="text-xs text-blue-800 underline font-bold pl-2"><a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank">FB 專頁: 快樂鯉魚秋老虎</a></p>
+            <p class="text-xs text-gray-600 mt-2">電腦配備:</p>
+            <p class="text-xs pl-2 text-gray-800">Pentium(R) II Processor</p>
+            <p class="text-xs pl-2 text-gray-800">128.0 MB RAM</p>
+          </div>
+        </div>
+        <div class="flex-grow">
+          <p class="text-xs text-gray-500 mb-2 font-bold uppercase tracking-wider">本機磁碟機</p>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="flex items-center space-x-2 p-1.5 border border-transparent hover:border-gray-300 hover:bg-gray-50 cursor-pointer">
+              <svg viewBox="0 0 32 32" class="w-8 h-8 flex-shrink-0"><rect x="6" y="4" width="20" height="24" fill="#404040" rx="1"/><rect x="10" y="4" width="12" height="8" fill="#fff"/><rect x="8" y="18" width="16" height="10" fill="#fff"/><rect x="13" y="19" width="6" height="8" fill="#808080"/></svg>
+              <div class="text-xs"><div class="font-bold">3.5 軟碟 (A:)</div></div>
+            </div>
+            <div id="mycomp-disk-c" class="flex items-center space-x-2 p-1.5 border border-transparent hover:border-gray-300 hover:bg-gray-50 cursor-pointer">
+              <svg viewBox="0 0 32 32" class="w-8 h-8 flex-shrink-0"><rect x="4" y="8" width="24" height="16" fill="#808080" stroke="#000" stroke-width="1.5" rx="1"/><rect x="6" y="10" width="20" height="12" fill="#c0c0c0"/><circle cx="22" cy="16" r="2" fill="#000"/><line x1="8" y1="20" x2="16" y2="20" stroke="#00ff00" stroke-width="1"/></svg>
+              <div class="text-xs"><div class="font-bold">本機磁碟 (C:)</div></div>
+            </div>
+            <div class="flex items-center space-x-2 p-1.5 border border-transparent hover:border-gray-300 hover:bg-gray-50 cursor-pointer">
+              <svg viewBox="0 0 32 32" class="w-8 h-8 flex-shrink-0"><circle cx="16" cy="16" r="12" fill="#e6e6fa" stroke="#808080"/><circle cx="16" cy="16" r="4" fill="#fff" stroke="#808080"/><circle cx="16" cy="16" r="1.5" fill="#e6e6fa"/></svg>
+              <div class="text-xs"><div class="font-bold">光碟機 (D:)</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="text-center text-xs text-gray-500 pt-2 border-t font-sans">
+          Copyright © Liyuchiutiger Gongminshen
+        </div>
+      </div>
+      <div class="win-status-inset flex justify-between items-center text-xs p-1 bg-[#c0c0c0] flex-shrink-0">
+        <span class="px-1 border-r border-gray-400" id="mycomp-status-text">就緒</span>
+        <span class="px-1 pr-3">我的電腦</span>
+      </div>
+    </div>
+
+    <!-- 2. Internet Explorer 視窗 -->
+    <div id="win-ie" class="window absolute win-outset flex flex-col w-[620px] h-[460px] hidden" style="left: 80px; top: 80px; z-index: 10;">
+      <div class="win-titlebar flex justify-between items-center px-1.5 py-1 select-none cursor-move">
+        <div class="flex items-center space-x-1.5 font-bold text-sm">
+          <svg viewBox="0 0 16 16" class="w-4 h-4"><path d="M 8 2 C 4.5 2 2 4.5 2 8 C 2 11.5 4.5 14 8 14 C 11 14 13 12 14 10 L 11 10 C 10 11 9 11.5 8 11.5 C 6.5 11.5 5 10 5 8 L 14 8 C 14.1 7.5 14.1 7 14.1 6.5 C 14.1 4 11.5 2 8 2 Z" fill="#0050c0"/><path d="M 1 11 L 15 5" stroke="#ffcc00" stroke-width="1.5"/></svg>
+          <span class="title-text">Microsoft Internet Explorer 4.0</span>
+        </div>
+        <div class="flex space-x-1">
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black pb-1.5 btn-minimize">_</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-maximize">🗖</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-close">X</button>
+        </div>
+      </div>
+      <div class="flex space-x-2 px-2 py-0.5 border-b border-gray-300 text-xs bg-[#c0c0c0]">
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">檔案(F)</span>
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">編輯(E)</span>
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">檢視(V)</span>
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">我的最愛(A)</span>
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">說明(H)</span>
+      </div>
+      <div class="flex items-center px-2 py-1.5 border-b border-gray-400 text-xs bg-[#c0c0c0] gap-2">
+        <span class="text-gray-700 font-bold">網址(D):</span>
+        <div class="win-inset bg-white flex-grow flex items-center px-1.5 py-0.5 border border-gray-500">
+          <span class="text-gray-400 mr-1 select-none">🌐</span>
+          <input type="text" id="ie-address-bar" class="w-full text-black bg-transparent outline-none select-text font-sans" value="https://www.facebook.com/happyliyuchilltiger">
+        </div>
+        <button id="ie-go-btn" class="win-outset-button px-3 py-0.5 font-bold">前往</button>
+      </div>
+
+      <!-- 經典模擬瀏覽器提示條 (Information Bar) -->
+      <div id="ie-iframe-banner" class="hidden flex items-center justify-between bg-yellow-100 border-b border-yellow-300 text-[11px] px-3 py-1.5 text-yellow-900 font-sans select-none flex-shrink-0">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span>⚠️</span>
+          <span>部分外部網站因安全設定限制在視窗內嵌入。若下方畫面空白，</span>
+          <a id="ie-banner-link" href="https://www.facebook.com/happyliyuchilltiger" target="_blank" class="font-bold underline text-blue-800 hover:text-red-600">請點此在新分頁直接開啟連結</a>
+        </div>
+        <button class="font-extrabold focus:outline-none ml-2" onclick="document.getElementById('ie-iframe-banner').classList.add('hidden')">✕</button>
+      </div>
+
+      <div class="window-body flex-grow overflow-auto bg-[#ffffcc] text-black select-text relative border-t-2 border-gray-500 flex flex-col p-0">
+        
+        <!-- 模擬的快樂鯉魚個人網頁 (預設載入) -->
+        <div id="ie-custom-page" class="w-full h-full p-4 flex flex-col justify-between flex-grow">
+          <div class="text-center">
+            <h1 class="text-2xl md:text-3xl font-extrabold text-blue-900 italic tracking-wider animate-bounce">
+              🔥 歡迎光臨快樂鯉魚的個人網頁 🔥
+            </h1>
+            <div class="my-3 overflow-hidden bg-blue-900 text-yellow-300 py-1 text-xs font-bold font-mono">
+              <marquee scrollamount="4">✦✦✦ 歡迎光臨！請使用 800x600 解析度與 Netscape 瀏覽器瀏覽 ✦✦✦</marquee>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-4 mt-4 text-sm font-sans">
+            <div class="col-span-1 border-r-2 border-dashed border-blue-900 pr-3 space-y-3">
+              <div class="bg-blue-800 text-white font-bold px-1.5 py-0.5 text-center text-xs">站內選單</div>
+              <ul class="space-y-1.5 text-xs text-blue-800 font-bold pl-2 list-disc">
+                <li><a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" class="underline hover:text-red-600">🏠 關於本站</a></li>
+                <li><a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" class="underline hover:text-red-600">📧 聯絡鯉魚</a></li>
+                <li><a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" class="underline hover:text-red-600">🔗 友情連結</a></li>
+              </ul>
+              <div class="bg-black/5 p-2 border border-blue-900/30 rounded text-center">
+                <div class="text-[10px] font-bold text-gray-600">您是本站第</div>
+                <div class="flex justify-center my-1">
+                  <span id="ie-counter" class="bg-black text-[#00ff00] font-mono font-bold px-2 py-0.5 rounded tracking-widest text-base shadow border border-gray-700">0028452</span>
+                </div>
+                <div class="text-[10px] font-bold text-gray-600">位訪客</div>
+              </div>
+            </div>
+
+            <div class="col-span-2 space-y-4">
+              <div class="border border-blue-900 p-2.5 bg-white shadow-sm flex flex-col items-center">
+                <h3 class="text-xs font-bold text-red-600 border-b border-gray-300 pb-1 flex items-center gap-1 w-full text-left">
+                  <span>📢 最新公告與社群</span> 
+                  <span class="animate-ping inline-block w-2 h-2 rounded-full bg-red-600"></span>
+                </h3>
+                <p class="text-xs mt-1.5 leading-relaxed text-gray-700 w-full text-left">
+                  熱烈慶祝 **Liyuchiutiger OS 98** 系統成功上線！所有的介面、圖形均採用程式渲染，並附帶 Web Audio 音效！
+                </p>
+                
+                <a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" class="mt-3 win-outset-button px-4 py-2 text-xs text-black font-extrabold bg-[#c0c0c0] hover:bg-gray-100 flex items-center justify-center gap-2 no-underline active:scale-95 transition-transform border border-black shadow w-full">
+                  <svg viewBox="0 0 24 24" class="w-4 h-4 fill-[#1877f2]"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                  <span>按讚追蹤 FB 專頁：快樂鯉魚秋老虎</span>
+                </a>
+              </div>
+
+              <div class="border border-yellow-600 p-3 bg-yellow-50 flex items-center justify-between rounded">
+                 <div class="flex flex-col gap-0.5 text-left">
+                   <span class="text-xs font-bold text-yellow-800 flex items-center gap-1">
+                     <span>🎵 8-bit MIDI 背景音樂</span>
+                   </span>
+                   <span class="text-[10px] text-gray-500 font-mono" id="ie-bgm-title">兩隻老虎電子版旋律</span>
+                 </div>
+                 <div class="flex gap-2">
+                   <button id="ie-bgm-play" class="win-outset-button px-3 py-1 text-xs font-bold">▶ 播放</button>
+                   <button id="ie-bgm-stop" class="win-outset-button px-3 py-1 text-xs font-bold" disabled>■ 靜音</button>
+                 </div>
+              </div>
+
+              <div class="text-[11px] text-gray-600 italic text-center pt-2">
+                「友情提示：尋找隱藏密技？在桌面上依次敲擊鍵盤字母 <span class="font-bold text-blue-800">xyzzy</span> 有驚喜喔！」
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center text-[10px] text-gray-500 mt-6 pt-2 border-t border-dashed border-gray-400">
+            Copyright © Liyuchiutiger Gongminshen 1998-2026. All Rights Reserved.
+          </div>
+        </div>
+
+        <!-- iframe 載入容器 (用於真實跳轉) -->
+        <iframe id="ie-iframe" class="w-full h-full border-none hidden bg-white select-text"></iframe>
+
+      </div>
+      <div class="win-status-inset flex justify-between items-center text-xs p-1 bg-[#c0c0c0]">
+        <span class="px-1 border-r border-gray-400">🌐 已成功連線至本機伺服器</span>
+        <span class="px-1 pr-3">網際網路</span>
+      </div>
+    </div>
+
+    <!-- 3. 踩地雷 視窗 -->
+    <div id="win-minesweeper" class="window absolute win-outset flex flex-col hidden" style="left: 100px; top: 120px; z-index: 10; width: fit-content;">
+      <div class="win-titlebar flex justify-between items-center px-1.5 py-1 select-none cursor-move">
+        <div class="flex items-center space-x-1.5 font-bold text-sm">
+          <svg viewBox="0 0 48 48" class="w-4 h-4"><rect x="4" y="4" width="40" height="40" fill="#c0c0c0" stroke="#000" stroke-width="1"/><circle cx="24" cy="24" r="8" fill="#000"/><line x1="24" y1="10" x2="24" y2="38" stroke="#000" stroke-width="2"/><line x1="10" y1="24" x2="38" y2="24" stroke="#000" stroke-width="2"/><circle cx="21" cy="21" r="2.5" fill="#fff"/></svg>
+          <span class="title-text">踩地雷</span>
+        </div>
+        <div class="flex space-x-1">
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black pb-1.5 btn-minimize">_</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-maximize disabled opacity-50" disabled>🗖</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-close">X</button>
+        </div>
+      </div>
+      <div class="flex space-x-2 px-2 py-0.5 border-b border-gray-400 text-xs bg-[#c0c0c0]">
+        <div class="relative group cursor-pointer hover:bg-winBlueActive hover:text-white px-1">
+          遊戲(G)
+          <div class="absolute left-0 top-full hidden group-hover:flex flex-col bg-[#c0c0c0] text-black border border-black shadow-lg z-50 py-0.5 w-32 win-outset">
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs" id="mine-new-game">新遊戲 (F2)</div>
+            <hr class="border-gray-400 my-0.5" />
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs" id="mine-easy">初級 (9x9)</div>
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs" id="mine-medium">中級 (16x16)</div>
+            <hr class="border-gray-400 my-0.5" />
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs disabled-menu-item">英雄榜...</div>
+          </div>
+        </div>
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">說明(H)</span>
+      </div>
+      
+      <div class="window-body p-3 bg-[#c0c0c0] flex flex-col items-center">
+        <div class="win-inset w-full p-2 mb-3 flex justify-between items-center bg-[#c0c0c0]">
+          <div id="mine-mine-count" class="bg-black text-[#ff0000] px-2 py-1 text-2xl font-bold tracking-widest border border-gray-600 rounded w-20 text-center select-none" style="font-family: 'VT323', monospace;">010</div>
+          <button id="mine-face-btn" class="win-outset-button w-10 h-10 flex items-center justify-center text-2xl focus:outline-none">😊</button>
+          <div id="mine-timer" class="bg-black text-[#ff0000] px-2 py-1 text-2xl font-bold tracking-widest border border-gray-600 rounded w-20 text-center select-none" style="font-family: 'VT323', monospace;">000</div>
+        </div>
+        <div class="win-inset p-1 bg-[#808080]">
+          <div id="mine-grid" class="grid bg-[#c0c0c0]" style="gap: 1px;"></div>
+        </div>
+      </div>
+      
+      <div class="win-status-inset flex justify-between items-center text-xs p-1 bg-[#c0c0c0]">
+        <span class="px-1 border-r border-gray-400">雙鍵同擊快速開區</span>
+        <span class="px-1 pr-3">踩地雷</span>
+      </div>
+    </div>
+
+    <!-- 4. 記事本 視窗 (支援更多更大字型) -->
+    <div id="win-notepad" class="window absolute win-outset flex flex-col w-[540px] h-[400px] hidden" style="left: 140px; top: 100px; z-index: 10;">
+      <div class="win-titlebar flex justify-between items-center px-1.5 py-1 select-none cursor-move">
+        <div class="flex items-center space-x-1.5 font-bold text-sm">
+          <svg viewBox="0 0 48 48" class="w-4 h-4"><rect x="8" y="4" width="32" height="40" fill="#fff" stroke="#000" stroke-width="1"/><line x1="12" y1="12" x2="36" y2="12" stroke="#add8e6"/><line x1="12" y1="18" x2="36" y2="18" stroke="#add8e6"/><line x1="16" y1="6" x2="16" y2="42" stroke="#ffb6c1"/></svg>
+          <span class="title-text">記事本 - 已啟用格式編輯</span>
+        </div>
+        <div class="flex space-x-1">
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black pb-1.5 btn-minimize">_</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-maximize">🗖</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-close">X</button>
+        </div>
+      </div>
+      
+      <div class="flex space-x-2 px-2 py-0.5 border-b border-gray-300 text-xs bg-[#c0c0c0]">
+        <div class="relative group cursor-pointer hover:bg-winBlueActive hover:text-white px-1">
+          檔案(F)
+          <div class="absolute left-0 top-full hidden group-hover:flex flex-col bg-[#c0c0c0] text-black border border-black shadow-lg z-50 py-0.5 w-32 win-outset">
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs" id="notepad-menu-new">開新檔案 (N)</div>
+            <hr class="border-gray-400 my-0.5" />
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs" id="notepad-save">儲存 (Ctrl+S)</div>
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs" id="notepad-clear">清除內容</div>
+            <hr class="border-gray-400 my-0.5" />
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs" id="notepad-download">下載檔案...</div>
+          </div>
+        </div>
+        <div class="relative group cursor-pointer hover:bg-winBlueActive hover:text-white px-1">
+          編輯(E)
+          <div class="absolute left-0 top-full hidden group-hover:flex flex-col bg-[#c0c0c0] text-black border border-black shadow-lg z-50 py-0.5 w-36 win-outset">
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs flex justify-between gap-2" id="notepad-menu-undo">
+              <span>復原(U)</span><span class="text-gray-500 font-mono scale-90">Ctrl+Z</span>
+            </div>
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs flex justify-between gap-2" id="notepad-menu-redo">
+              <span>重做(R)</span><span class="text-gray-500 font-mono scale-90">Ctrl+Y</span>
+            </div>
+          </div>
+        </div>
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">說明(H)</span>
+      </div>
+
+      <div class="flex items-center space-x-1 px-2 py-1.5 border-b border-gray-400 text-xs bg-[#c0c0c0] flex-wrap gap-y-1">
+        <select id="notepad-font-family" class="win-inset text-black bg-white px-1 outline-none h-[22px] border border-gray-500">
+          <option value="font-sans">新細明體 (Sans)</option>
+          <option value="font-serif">標楷體 / 宋體 (Serif)</option>
+          <option value="font-mono">微軟等寬 (Mono)</option>
+          <option value="'VT323', monospace">復古像素 (Pixel)</option>
+        </select>
+        
+        <!-- 字型大小選擇 (擴充至 72px) -->
+        <select id="notepad-font-size" class="win-inset text-black bg-white px-1 outline-none h-[22px] w-16 border border-gray-500">
+          <option value="12px">12px</option>
+          <option value="14px" selected>14px</option>
+          <option value="16px">16px</option>
+          <option value="18px">18px</option>
+          <option value="22px">22px</option>
+          <option value="26px">26px</option>
+          <option value="32px">32px</option>
+          <option value="40px">40px</option>
+          <option value="48px">48px</option>
+          <option value="64px">64px</option>
+          <option value="72px">72px</option>
+        </select>
+
+        <div class="w-[1px] h-4 bg-gray-400 mx-1"></div>
+
+        <button id="notepad-btn-bold" class="win-outset-button w-[22px] h-[22px] flex items-center justify-center font-bold focus:outline-none">B</button>
+        <button id="notepad-btn-italic" class="win-outset-button w-[22px] h-[22px] flex items-center justify-center italic focus:outline-none font-serif">I</button>
+
+        <div class="w-[1px] h-4 bg-gray-400 mx-1"></div>
+
+        <button id="notepad-btn-left" class="win-outset-button w-[22px] h-[22px] flex items-center justify-center focus:outline-none">⬅</button>
+        <button id="notepad-btn-center" class="win-outset-button w-[22px] h-[22px] flex items-center justify-center focus:outline-none">↔</button>
+        <button id="notepad-btn-right" class="win-outset-button w-[22px] h-[22px] flex items-center justify-center focus:outline-none">➡</button>
+
+        <div class="w-[1px] h-4 bg-gray-400 mx-1"></div>
+
+        <span class="mr-1 text-[11px] font-bold">色彩:</span>
+        <input type="color" id="notepad-color" class="w-5 h-[22px] border border-gray-500 p-0 cursor-pointer bg-white" value="#000000">
+      </div>
+
+      <div class="window-body p-1 flex-grow overflow-hidden bg-white flex flex-col">
+        <textarea id="notepad-textarea" class="w-full h-full p-2 outline-none resize-none win-inset select-text" placeholder="在此輸入筆記...檔案與您設定的格式會自動儲存在您的瀏覽器中。"></textarea>
+      </div>
+      
+      <div class="win-status-inset flex justify-between items-center text-xs p-1 bg-[#c0c0c0]">
+        <span class="px-1 border-r border-gray-400" id="notepad-status">已自動存檔</span>
+        <span class="px-1 pr-3">第 1 行，第 1 字</span>
+      </div>
+    </div>
+
+    <!-- 5. 效能監視器 視窗 -->
+    <div id="win-monitor" class="window absolute win-outset flex flex-col w-[480px] h-[340px] hidden" style="left: 180px; top: 140px; z-index: 10;">
+      <div class="win-titlebar flex justify-between items-center px-1.5 py-1 select-none cursor-move">
+        <div class="flex items-center space-x-1.5 font-bold text-sm">
+          <svg viewBox="0 0 48 48" class="w-4 h-4"><rect x="4" y="6" width="40" height="30" fill="#c0c0c0" stroke="#000"/><path d="M6 30 L12 25 L18 28 L24 15 L30 20 M16 36 w16 h4" stroke="#00ff00" fill="none"/></svg>
+          <span class="title-text">系統效能監視器</span>
+        </div>
+        <div class="flex space-x-1">
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black pb-1.5 btn-minimize">_</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-maximize">🗖</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-close">X</button>
+        </div>
+      </div>
+      <div class="flex space-x-2 px-2 py-0.5 border-b border-gray-400 text-xs bg-[#c0c0c0]">
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">檢視(V)</span>
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">選項(O)</span>
+      </div>
+      <div class="window-body p-3 flex-grow bg-white flex flex-col">
+        <div class="flex-grow relative h-[180px]">
+          <canvas id="monitor-chart"></canvas>
+        </div>
+        <div class="grid grid-cols-2 gap-4 mt-2 p-2 win-inset bg-[#c0c0c0] text-xs font-sans">
+          <div class="flex justify-between border-r border-gray-400 pr-4">
+            <span class="text-green-800 font-bold">CPU 使用率:</span>
+            <span id="monitor-cpu-val" class="font-mono">0 %</span>
+          </div>
+          <div class="flex justify-between pl-2">
+            <span class="text-blue-800 font-bold">記憶體已使用:</span>
+            <span id="monitor-mem-val" class="font-mono">0 MB</span>
+          </div>
+        </div>
+      </div>
+      <div class="win-status-inset flex justify-between items-center text-xs p-1 bg-[#c0c0c0]">
+        <span class="px-1 border-r border-gray-400">動態資源監控中...</span>
+        <span class="px-1 pr-3">系統核心</span>
+      </div>
+    </div>
+
+    <!-- 6. 時鐘與計時器 視窗 -->
+    <div id="win-timer" class="window absolute win-outset flex flex-col w-[400px] h-[320px] hidden" style="left: 220px; top: 80px; z-index: 10;">
+      <div class="win-titlebar flex justify-between items-center px-1.5 py-1 select-none cursor-move">
+        <div class="flex items-center space-x-1.5 font-bold text-sm">
+          <svg viewBox="0 0 48 48" class="w-4 h-4"><circle cx="24" cy="24" r="18" fill="#fff" stroke="#000"/><line x1="24" y1="24" x2="24" y2="14" stroke="#000"/></svg>
+          <span class="title-text">時鐘計時器</span>
+        </div>
+        <div class="flex space-x-1">
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black pb-1.5 btn-minimize">_</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-maximize">🗖</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-close">X</button>
+        </div>
+      </div>
+      
+      <div class="flex border-b border-gray-400 text-xs bg-[#c0c0c0] p-1 gap-1 items-center flex-wrap">
+        <button id="tab-btn-clock" class="win-outset-button px-2.5 py-1 font-bold active-tab bg-[#c0c0c0]">系統時鐘</button>
+        <button id="tab-btn-stopwatch" class="win-outset-button px-2.5 py-1 bg-[#c0c0c0]">碼錶計時</button>
+        <button id="tab-btn-countdown" class="win-outset-button px-2.5 py-1 bg-[#c0c0c0]">倒數計時</button>
+        
+        <button id="timer-size-toggle" class="win-outset-button px-2 py-1 ml-auto text-[11px] font-bold flex items-center gap-0.5 text-black">
+          <span>🔍 放大數字</span>
+        </button>
+      </div>
+
+      <div class="window-body p-4 flex-grow bg-[#c0c0c0] flex flex-col justify-center">
+        <div id="tab-clock" class="tab-content flex flex-col items-center justify-center space-y-3">
+          <div class="text-xs text-gray-700 font-bold font-sans">當前系統日期與時間</div>
+          <div id="timer-big-time" class="bg-black text-[#00ff00] text-5xl font-bold tracking-widest px-4 py-3 border-2 border-gray-600 rounded select-none font-mono transition-all duration-200" style="font-family: 'VT323', monospace;">00:00:00</div>
+          <div id="timer-big-date" class="text-xs font-sans font-bold text-gray-800">2026年07月20日 星期一</div>
+        </div>
+
+        <div id="tab-stopwatch" class="tab-content flex flex-col items-center justify-center space-y-4 hidden">
+          <div id="stopwatch-display" class="bg-black text-[#ff8c00] text-5xl font-bold tracking-widest px-4 py-3 border-2 border-gray-600 rounded select-none font-mono transition-all duration-200" style="font-family: 'VT323', monospace;">00:00.00</div>
+          <div class="flex space-x-2">
+            <button id="stopwatch-start" class="win-outset-button px-4 py-1 text-xs font-bold">開始</button>
+            <button id="stopwatch-stop" class="win-outset-button px-4 py-1 text-xs font-bold" disabled>停止</button>
+            <button id="stopwatch-reset" class="win-outset-button px-4 py-1 text-xs font-bold">重置</button>
+          </div>
+        </div>
+
+        <div id="tab-countdown" class="tab-content flex flex-col items-center justify-center space-y-4 hidden">
+          <div class="flex items-center space-x-2 text-xs font-sans font-bold">
+            <span>倒數設定:</span>
+            <input type="number" id="countdown-input" class="win-inset w-16 px-1.5 py-0.5 text-center font-mono border border-gray-500" value="60" min="1" max="3600">
+            <span>秒</span>
+          </div>
+          <div id="countdown-display" class="bg-black text-[#00ffff] text-5xl font-bold tracking-widest px-4 py-3 border-2 border-gray-600 rounded select-none font-mono transition-all duration-200" style="font-family: 'VT323', monospace;">00:00</div>
+          <div class="flex space-x-2">
+            <button id="countdown-start" class="win-outset-button px-4 py-1 text-xs font-bold">開始</button>
+            <button id="countdown-stop" class="win-outset-button px-4 py-1 text-xs font-bold" disabled>暫停</button>
+            <button id="countdown-reset" class="win-outset-button px-4 py-1 text-xs font-bold">重置</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="win-status-inset flex justify-between items-center text-xs p-1 bg-[#c0c0c0]">
+        <span class="px-1 border-r border-gray-400">計時小工具</span>
+        <span class="px-1 pr-3">系統計時</span>
+      </div>
+    </div>
+
+    <!-- 7. 顯示 內容 視窗 -->
+    <div id="win-display-properties" class="window absolute win-outset flex flex-col w-[380px] h-[340px] hidden" style="left: 80px; top: 150px; z-index: 10;">
+      <div class="win-titlebar flex justify-between items-center px-1.5 py-1 select-none cursor-move">
+        <div class="flex items-center space-x-1.5 font-bold text-sm">
+          <svg viewBox="0 0 48 48" class="w-4 h-4"><rect x="6" y="8" width="36" height="24" fill="#1084d0" stroke="#fff"/><rect x="8" y="10" width="32" height="20" fill="#008080"/></svg>
+          <span class="title-text">顯示 內容</span>
+        </div>
+        <div class="flex space-x-1">
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black pb-1.5 btn-minimize">_</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-maximize disabled opacity-50" disabled>🗖</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-close">X</button>
+        </div>
+      </div>
+      
+      <div class="flex border-b border-gray-400 text-xs bg-[#c0c0c0] p-1 gap-1">
+        <button id="display-tab-btn-bg" class="win-inset px-3 py-1 font-bold bg-[#c0c0c0]" style="padding-top:2px; padding-left:2px;">背景配色</button>
+        <button id="display-tab-btn-ss" class="win-outset-button px-3 py-1 bg-[#c0c0c0]" style="padding-top:2px; padding-left:2px;">螢幕保護程式</button>
+      </div>
+
+      <div class="window-body p-4 flex-grow bg-[#c0c0c0] flex flex-col justify-between">
+        <!-- 1. 背景配色區域 -->
+        <div id="display-tab-bg-content" class="flex flex-col flex-grow justify-between">
+          <div class="win-inset bg-gray-700 p-2 flex justify-center items-center h-28 relative">
+            <div id="preview-screen" class="w-36 h-20 bg-[#008080] border border-black flex flex-col justify-between p-1 transition-colors duration-300">
+              <div class="flex gap-1">
+                <div class="w-2 h-2 bg-white/40 rounded-sm"></div>
+                <div class="w-2 h-2 bg-white/40 rounded-sm"></div>
+              </div>
+              <div class="w-20 h-10 bg-[#c0c0c0] border border-black rounded-sm self-center flex flex-col p-0.5">
+                <div class="h-2 bg-blue-800"></div>
+              </div>
+              <div class="h-2 bg-gray-400 border-t border-black"></div>
+            </div>
+            <div class="absolute bottom-1 font-sans text-[10px] text-gray-300">桌布預覽</div>
+          </div>
+
+          <div class="flex flex-col space-y-1.5 mt-2">
+            <span class="text-xs font-bold font-sans text-gray-800">選擇桌面背景顏色：</span>
+            <div class="grid grid-cols-5 gap-2">
+              <button class="color-select-btn w-full h-8 border-2 border-white hover:border-black focus:outline-none" style="background-color: #008080;" data-color="#008080" title="經典青綠"></button>
+              <button class="color-select-btn w-full h-8 border-2 border-white hover:border-black focus:outline-none" style="background-color: #000080;" data-color="#000080" title="經典深藍"></button>
+              <button class="color-select-btn w-full h-8 border-2 border-white hover:border-black focus:outline-none" style="background-color: #800000;" data-color="#800000" title="微軟櫻桃紅"></button>
+              <button class="color-select-btn w-full h-8 border-2 border-white hover:border-black focus:outline-none" style="background-color: #4a5d4e;" data-color="#4a5d4e" title="復古灰綠"></button>
+              <button class="color-select-btn w-full h-8 border-2 border-white hover:border-black focus:outline-none" style="background-color: #1a1a1a;" data-color="#1a1a1a" title="極客黑"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. 螢幕保護設定區域 (預設隱藏) -->
+        <div id="display-tab-ss-content" class="flex flex-col flex-grow justify-between hidden">
+          <!-- 螢幕保護小電腦預覽圖 -->
+          <div class="win-inset bg-gray-700 p-2 flex justify-center items-center h-28 relative">
+            <div id="preview-screensaver" class="w-36 h-20 bg-black border border-black flex flex-col justify-center items-center p-1 text-[10px] text-gray-300 font-sans select-none overflow-hidden">
+              <div id="ss-preview-animation" class="w-full h-full bg-slate-950 flex flex-col items-center justify-center relative overflow-hidden">
+                <!-- 經典星空模擬預覽背景 -->
+                <div class="absolute inset-0 bg-black" id="ss-preview-stars">
+                  <div class="absolute w-[2px] h-[2px] bg-white rounded-full top-2 left-6 animate-pulse"></div>
+                  <div class="absolute w-[1.5px] h-[1.5px] bg-white rounded-full top-12 left-20 animate-pulse" style="animation-delay:0.3s"></div>
+                  <div class="absolute w-[3px] h-[3px] bg-white rounded-full top-6 left-28 animate-pulse" style="animation-delay:0.6s"></div>
+                  <div class="absolute w-[2px] h-[2px] bg-white rounded-full top-16 left-12 animate-pulse" style="animation-delay:0.9s"></div>
+                </div>
+                <div id="ss-preview-text" class="z-10 font-bold text-center text-[8px] text-yellow-400 scale-90">Windows 98</div>
+              </div>
+            </div>
+            <div class="absolute bottom-1 font-sans text-[10px] text-gray-300">螢幕保護程式預覽</div>
+          </div>
+
+          <div class="flex flex-col space-y-2 mt-2 text-xs text-left font-sans">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-gray-800">選擇螢幕保護：</span>
+              <select id="ss-select-type" class="win-inset text-black bg-white px-1 outline-none h-[22px] w-40 border border-gray-500">
+                <option value="starfield" selected>3D 星空飄散 (Starfield)</option>
+                <option value="mystify">三維線條 (Mystify)</option>
+                <option value="mascot">吉祥物反彈 (Mascot Bounce)</option>
+                <option value="none">無 (停用)</option>
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-gray-800">等待時間:</span>
+                <input type="number" id="ss-input-timeout" class="win-inset w-12 px-1 text-center font-mono border border-gray-500 h-[22px]" value="60" min="5" max="3600">
+                <span>秒後啟動</span>
+              </div>
+              <button id="ss-btn-test" class="win-outset-button px-4 py-0.5 font-bold h-[22px]">測試(T)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部按鈕 -->
+        <div class="flex justify-end space-x-2 mt-4 flex-shrink-0">
+          <button id="display-btn-ok" class="win-outset-button px-4 py-1 text-xs font-bold">確定</button>
+          <button id="display-btn-cancel" class="win-outset-button px-4 py-1 text-xs">取消</button>
+        </div>
+      </div>
+      
+      <div class="win-status-inset flex justify-between items-center text-xs p-1 bg-[#c0c0c0] flex-shrink-0">
+        <span class="px-1 border-r border-gray-400" id="display-status-text">個人化桌布設定</span>
+        <span class="px-1 pr-3">控制台</span>
+      </div>
+    </div>
+
+    <!-- 8. 小畫家 視窗 -->
+    <div id="win-paint" class="window absolute win-outset flex flex-col w-[580px] h-[450px] hidden" style="left: 120px; top: 70px; z-index: 10;">
+      <div class="win-titlebar flex justify-between items-center px-1.5 py-1 select-none cursor-move">
+        <div class="flex items-center space-x-1.5 font-bold text-sm">
+          <svg viewBox="0 0 48 48" class="w-4 h-4"><path d="M6 14 C6 8, 20 6, 26 12 C30 16, 42 16, 42 24 C42 34, 30 40, 20 40 C10 40, 6 34, 6 24 Z" fill="#f5deb3" stroke="#8b4513" stroke-width="2"/><circle cx="14" cy="18" r="2.5" fill="#ff0000"/></svg>
+          <span class="title-text">mypaint.png - 小畫家</span>
+        </div>
+        <div class="flex space-x-1">
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black pb-1.5 btn-minimize">_</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-maximize">🗖</button>
+          <button class="win-outset-button w-[16px] h-[14px] flex items-center justify-center text-[10px] font-bold text-black btn-close">X</button>
+        </div>
+      </div>
+      
+      <!-- 菜單欄 -->
+      <div class="flex space-x-2 px-2 py-0.5 border-b border-gray-300 text-xs bg-[#c0c0c0] relative z-40">
+        <div class="relative group cursor-pointer hover:bg-winBlueActive hover:text-white px-1">
+          檔案(F)
+          <div class="absolute left-0 top-full hidden group-hover:flex flex-col bg-[#c0c0c0] text-black border border-black shadow-lg z-50 py-0.5 w-32 win-outset">
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs" id="paint-menu-clear">開新檔案 (N)</div>
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs" id="paint-menu-save">儲存檔案 (S)</div>
+          </div>
+        </div>
+        <div class="relative group cursor-pointer hover:bg-winBlueActive hover:text-white px-1">
+          編輯(E)
+          <div class="absolute left-0 top-full hidden group-hover:flex flex-col bg-[#c0c0c0] text-black border border-black shadow-lg z-50 py-0.5 w-36 win-outset">
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs flex justify-between gap-2" id="paint-menu-undo">
+              <span>復原(U)</span><span class="text-gray-500 font-mono scale-90">Ctrl+Z</span>
+            </div>
+            <div class="win-menu-item px-3 py-1 cursor-pointer text-left text-xs flex justify-between gap-2" id="paint-menu-redo">
+              <span>重複(R)</span><span class="text-gray-500 font-mono scale-90">Ctrl+Y</span>
+            </div>
+          </div>
+        </div>
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">檢視(V)</span>
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">色彩(C)</span>
+        <span class="hover:bg-winBlueActive hover:text-white px-1 cursor-pointer">說明(H)</span>
+      </div>
+
+      <!-- 小畫家主工作區：左側工具列 + 中央畫布 -->
+      <div class="flex-grow flex bg-[#808080] p-1.5 overflow-hidden gap-1.5 select-none relative">
+        
+        <!-- 左側工具箱 (Toolbox) - 雙列 16格經典按鈕 -->
+        <div class="w-14 bg-[#c0c0c0] flex flex-col p-1.5 border border-white/60 shadow-sm flex-shrink-0 win-outset justify-between h-full">
+          <div class="grid grid-cols-2 gap-1.5 justify-items-center" id="paint-toolbox">
+            <!-- ✏️ 鉛筆 -->
+            <button class="paint-tool-btn win-outset-button w-[24px] h-[22px] flex items-center justify-center focus:outline-none" data-tool="pencil" title="鉛筆">
+              <svg viewBox="0 0 16 16" class="w-4 h-4"><path d="M11 2 L14 5 L5 14 L2 14 L2 11 Z" fill="#ffd700" stroke="#000" stroke-width="0.8"/><path d="M2 14 L4 14 L2 12 Z" fill="#000"/><rect x="11" y="2" width="4" height="2" fill="#ffb6c1" transform="rotate(45 11 2)"/></svg>
+            </button>
+            <!-- 🖌 刷子 -->
+            <button class="paint-tool-btn win-outset-button w-[24px] h-[22px] flex items-center justify-center focus:outline-none" data-tool="brush" title="粉刷">
+              <svg viewBox="0 0 16 16" class="w-4 h-4"><path d="M3 13 L11 5 C12 4, 13 4, 14 5 C15 6, 15 7, 14 8 L6 16 Z" fill="#d2b48c" stroke="#5c4033" stroke-width="0.8"/><path d="M1 15 C1.5 13, 3 13, 3 13 L6 16 Z" fill="#000"/></svg>
+            </button>
+            <!-- 🧽 橡皮擦 -->
+            <button class="paint-tool-btn win-outset-button w-[24px] h-[22px] flex items-center justify-center focus:outline-none" data-tool="eraser" title="橡皮擦">
+              <svg viewBox="0 0 16 16" class="w-4 h-4"><path d="M2 8 L8 2 L14 6 L8 12 Z" fill="#ffb6c1" stroke="#000" stroke-width="0.8"/><path d="M8 12 L14 6 L12 4 L6 10 Z" fill="#b0e0e6" stroke="#000" stroke-width="0.8"/></svg>
+            </button>
+            <!-- 🪣 油漆桶 -->
+            <button class="paint-tool-btn win-outset-button w-[24px] h-[22px] flex items-center justify-center focus:outline-none" data-tool="fill" title="油漆桶 (填色)">
+              <svg viewBox="0 0 16 16" class="w-4 h-4"><rect x="5" y="3" width="7" height="7" rx="1" fill="#c0c0c0" stroke="#000" stroke-width="0.8" transform="rotate(-30 8 6)"/><path d="M3 5 Q7 1 11 5" fill="none" stroke="#000" stroke-width="0.8" transform="rotate(-30 8 6)"/><path d="M2 13 Q3 10 5 12 T2 15 Z" fill="#000"/></svg>
+            </button>
+            <!-- 💨 噴槍 -->
+            <button class="paint-tool-btn win-outset-button w-[24px] h-[22px] flex items-center justify-center focus:outline-none" data-tool="spray" title="噴槍">
+              <svg viewBox="0 0 16 16" class="w-4 h-4"><rect x="5" y="5" width="6" height="9" rx="1" fill="#fff" stroke="#000" stroke-width="0.8"/><path d="M6 5 L6 2 L10 2 L10 5 Z" fill="#808080" stroke="#000" stroke-width="0.8"/><circle cx="2" cy="3" r="0.5" fill="#000"/><circle cx="3" cy="2" r="0.5" fill="#000"/><circle cx="1.5" cy="5" r="0.5" fill="#000"/></svg>
+            </button>
+            <!-- ➖ 直線 -->
+            <button class="paint-tool-btn win-outset-button w-[24px] h-[22px] flex items-center justify-center focus:outline-none" data-tool="line" title="直線">
+              <svg viewBox="0 0 16 16" class="w-4 h-4"><line x1="2" y1="14" x2="14" y2="2" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <!-- ⬜ 矩形 -->
+            <button class="paint-tool-btn win-outset-button w-[24px] h-[22px] flex items-center justify-center focus:outline-none" data-tool="rect" title="矩形">
+              <svg viewBox="0 0 16 16" class="w-4 h-4"><rect x="2" y="3" width="12" height="10" fill="none" stroke="#000" stroke-width="1.5"/></svg>
+            </button>
+            <!-- ⭕ 橢圓 -->
+            <button class="paint-tool-btn win-outset-button w-[24px] h-[22px] flex items-center justify-center focus:outline-none" data-tool="ellipse" title="橢圓">
+              <svg viewBox="0 0 16 16" class="w-4 h-4"><ellipse cx="8" cy="8" rx="6" ry="4" fill="none" stroke="#000" stroke-width="1.5"/></svg>
+            </button>
+          </div>
+
+          <!-- 工具選項區 (動態呈現粗細或填充模式) -->
+          <div class="win-inset bg-gray-200 mt-2 p-1 text-[10px] flex-grow flex flex-col justify-center items-center h-24 overflow-hidden border border-gray-600/50">
+            <!-- A. Brush 大小選項 -->
+            <div id="paint-option-brush" class="flex flex-col space-y-1 w-full items-center hidden">
+              <button class="brush-size-opt w-full py-0.5 text-center hover:bg-slate-300 font-bold border border-gray-400 bg-white" data-size="2">・細</button>
+              <button class="brush-size-opt w-full py-0.5 text-center hover:bg-slate-300 font-bold bg-blue-800 text-white border border-gray-400" data-size="6">● 中</button>
+              <button class="brush-size-opt w-full py-0.5 text-center hover:bg-slate-300 font-bold border border-gray-400 bg-white" data-size="12">⬤ 粗</button>
+            </div>
+            <!-- B. Eraser 大小選項 -->
+            <div id="paint-option-eraser" class="flex flex-col space-y-1 w-full items-center hidden">
+              <button class="eraser-size-opt w-full py-0.5 text-center hover:bg-slate-300 font-bold border border-gray-400 bg-white" data-size="8">8px</button>
+              <button class="eraser-size-opt w-full py-0.5 text-center hover:bg-slate-300 font-bold bg-blue-800 text-white border border-gray-400" data-size="16">16px</button>
+              <button class="eraser-size-opt w-full py-0.5 text-center hover:bg-slate-300 font-bold border border-gray-400 bg-white" data-size="32">32px</button>
+            </div>
+            <!-- C. 直線/形狀 填滿選項 -->
+            <div id="paint-option-shape" class="flex flex-col space-y-1 w-full items-center hidden">
+              <button class="shape-mode-opt w-full py-0.5 text-center hover:bg-slate-300 font-semibold bg-blue-800 text-white border border-gray-400" data-mode="stroke">🔲 空心</button>
+              <button class="shape-mode-opt w-full py-0.5 text-center hover:bg-slate-300 font-semibold border border-gray-400 bg-white" data-mode="fill">⬛ 實心</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中央畫布滾動視區 -->
+        <div class="flex-grow overflow-auto bg-gray-600 win-inset flex items-start justify-start p-4 relative" id="paint-canvas-viewport">
+          <div class="relative bg-white border border-black shadow flex-shrink-0" id="paint-canvas-container" style="width: 480px; height: 340px;">
+            <canvas id="paint-canvas" width="480" height="340" class="bg-white cursor-crosshair select-none w-full h-full block"></canvas>
+            <!-- 畫布右側拉伸點 -->
+            <div class="absolute right-[-4px] top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-[#000080] border border-white cursor-e-resize z-30" id="paint-handle-r"></div>
+            <!-- 畫布底側拉伸點 -->
+            <div class="absolute bottom-[-4px] left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#000080] border border-white cursor-s-resize z-30" id="paint-handle-b"></div>
+            <!-- 畫布右下角拉伸點 -->
+            <div class="absolute right-[-4px] bottom-[-4px] w-1.5 h-1.5 bg-[#000080] border border-white cursor-se-resize z-30" id="paint-handle-se"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部調色盤 (Palette) -->
+      <div class="h-12 bg-[#c0c0c0] flex items-center p-1.5 gap-2 border-t border-gray-400 flex-shrink-0 select-none">
+        <!-- 左側：前後景疊加預覽 -->
+        <div class="w-8 h-8 relative bg-gray-300 border border-gray-500 win-inset flex-shrink-0 select-none">
+          <div id="paint-preview-bg" class="absolute w-5 h-5 bottom-0.5 right-0.5 bg-white border border-gray-600 z-10 shadow-sm" title="背景色 (右鍵點選)"></div>
+          <div id="paint-preview-fg" class="absolute w-5 h-5 top-0.5 left-0.5 bg-black border border-gray-600 z-20 shadow-sm" title="前景色 (左鍵點選)"></div>
+        </div>
+
+        <!-- 右側：28 個經典色彩色格 -->
+        <div class="grid grid-rows-2 grid-flow-col gap-0.5 flex-grow max-w-[420px] select-none h-full" id="paint-palette">
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #000000;" data-color="#000000"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #808080;" data-color="#808080"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #800000;" data-color="#800000"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #808000;" data-color="#808000"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #008000;" data-color="#008000"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #008080;" data-color="#008080"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #000080;" data-color="#000080"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #800080;" data-color="#800080"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #808040;" data-color="#808040"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #004040;" data-color="#004040"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #0080ff;" data-color="#0080ff"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #004080;" data-color="#004080"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #4000ff;" data-color="#4000ff"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #804000;" data-color="#804000"></div>
+
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #ffffff;" data-color="#ffffff"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #c0c0c0;" data-color="#c0c0c0"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #ff0000;" data-color="#ff0000"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #ffff00;" data-color="#ffff00"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #00ff00;" data-color="#00ff00"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #00ffff;" data-color="#00ffff"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #0000ff;" data-color="#0000ff"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #ff00ff;" data-color="#ff00ff"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #ffff80;" data-color="#ffff80"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #00ff80;" data-color="#00ff80"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #80ffff;" data-color="#80ffff"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #8080ff;" data-color="#8080ff"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #ff8000;" data-color="#ff8000"></div>
+          <div class="paint-color-box w-[12px] h-[12px] cursor-pointer border border-gray-600 shadow-sm" style="background-color: #ff80ff;" data-color="#ff80ff"></div>
+        </div>
+      </div>
+      
+      <div class="win-status-inset flex justify-between items-center text-xs p-1 bg-[#c0c0c0] flex-shrink-0 select-none">
+        <span class="px-1 border-r border-gray-400">請在畫布上塗鴉繪圖</span>
+        <span class="px-1 pr-3" id="paint-status-size">畫布大小: 480x340 像素</span>
+      </div>
+    </div>
+
+  </div> <!-- 桌面結束 -->
+
+
+  <!-- ================= 桌面右鍵選單 (Context Menu) ================= -->
+  <div id="desktop-context-menu" class="win-outset absolute w-44 hidden z-[3000] flex flex-col py-0.5 text-xs bg-[#c0c0c0] shadow-lg border border-black select-none">
+    <div class="win-menu-item px-4 py-1.5 cursor-pointer text-left font-bold" onclick="location.reload()">重新整理(E)</div>
+    <hr class="border-gray-400 my-0.5" />
+    
+    <!-- 桌面右鍵融合 FB 粉絲專頁 -->
+    <a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" class="win-menu-item px-4 py-1.5 cursor-pointer text-left block no-underline text-black hover:text-white font-bold">👍 訪問 FB 粉絲專頁(F)</a>
+    
+    <hr class="border-gray-400 my-0.5" />
+    <div class="win-menu-item px-4 py-1.5 cursor-pointer text-left disabled-menu-item">排列圖示(I)</div>
+    <div class="win-menu-item px-4 py-1.5 cursor-pointer text-left disabled-menu-item">貼上(P)</div>
+    <div class="win-menu-item px-4 py-1.5 cursor-pointer text-left disabled-menu-item">新增(N)</div>
+    <hr class="border-gray-400 my-0.5" />
+    <div class="win-menu-item px-4 py-1.5 cursor-pointer text-left font-bold" data-target="win-display-properties" id="context-menu-properties">內容(R)</div>
+  </div>
+
+
+  <!-- ================= 工作列 (Taskbar) ================= -->
+  <div id="taskbar" class="h-10 w-full win-outset flex items-center justify-between px-1.5 select-none z-[1000] relative bg-[#c0c0c0]">
+    <div class="flex items-center space-x-1.5 h-full py-1">
+      <button id="start-btn" class="win-outset-button flex items-center space-x-1 px-2 h-full font-bold text-sm leading-none focus:outline-none">
+        <svg viewBox="0 0 16 16" class="w-4 h-4 flex-shrink-0">
+          <path d="M2 2 L7 3.5 L7 8 L2 8 Z" fill="#ff2d55"/>
+          <path d="M8 3.7 L14 2 L14 8 L8 8 Z" fill="#4cd964"/>
+          <path d="M2 9 L7 9 L7 13.5 L2 12.5 Z" fill="#007aff"/>
+          <path d="M8 9 L14 9 L14 13 L8 12.3 Z" fill="#ffcc00"/>
+        </svg>
+        <span class="font-sans font-extrabold tracking-wide">開始</span>
+      </button>
+
+      <div class="w-[2px] h-[24px] border-l border-gray-500 border-r border-white"></div>
+
+      <div id="taskbar-apps" class="flex items-center space-x-1.5 h-full"></div>
+    </div>
+
+    <div class="win-inset px-2.5 h-[26px] flex items-center space-x-2 text-xs bg-[#c0c0c0]">
+      <div class="flex items-center space-x-1.5">
+        <svg viewBox="0 0 16 16" class="w-3.5 h-3.5"><path d="M2 5 L5 5 L9 2 L9 14 L5 11 L2 11 Z" fill="#000"/><path d="M11 5 Q13 8 11 11" stroke="#000" stroke-width="1.5" fill="none"/></svg>
+        <svg viewBox="0 0 16 16" class="w-3.5 h-3.5"><rect x="2" y="2" width="12" height="12" fill="#fff" stroke="#000"/><rect x="4" y="4" width="8" height="8" fill="#1084d0"/></svg>
+      </div>
+      <span id="taskbar-clock" class="font-sans font-bold text-gray-800 select-none">12:00 PM</span>
+    </div>
+  </div>
+
+
+  <!-- ================= 開始功能表 (Start Menu) ================= -->
+  <div id="start-menu" class="win-outset absolute left-1.5 bottom-10 w-[220px] hidden z-[2000] flex" style="box-shadow: 2px -2px 10px rgba(0,0,0,0.3);">
+    <div class="w-8 win-titlebar flex flex-col justify-end items-center py-2 select-none">
+      <div class="transform -rotate-90 origin-center text-white font-sans font-extrabold text-lg tracking-widest whitespace-nowrap mb-8" style="transform-origin: 50% 50%;">
+        Windows 98
+      </div>
+    </div>
+    
+    <div class="flex-grow bg-[#c0c0c0] flex flex-col py-1 text-xs">
+      <div class="win-menu-item flex items-center space-x-3 px-3 py-2 cursor-pointer" data-target="win-mycomputer">
+        <svg viewBox="0 0 48 48" class="w-5 h-5 flex-shrink-0"><rect x="6" y="8" width="36" height="24" fill="#c0c0c0" stroke="#000"/><path d="M18 32 L30 32 L34 38 L14 38 Z" fill="#808080" stroke="#000"/></svg>
+        <span class="font-bold">我的電腦(M)</span>
+      </div>
+
+      <div class="win-menu-item flex items-center space-x-3 px-3 py-2 cursor-pointer" data-target="win-ie">
+        <svg viewBox="0 0 48 48" class="w-5 h-5 flex-shrink-0"><path d="M 24 6 C 13.5 6 6 14 6 24 C 6 34.5 14 42 24.5 42 C 32.5 42 38.5 37 41.5 30 L 32.5 30 C 30.5 33 27.5 34.5 24.5 34.5 C 19.5 34.5 15.5 30.5 15.5 24.5 L 42 24.5 Z" fill="#0050c0"/><path d="M 2 34 L 46 14" stroke="#ffcc00" stroke-width="2.5"/></svg>
+        <span class="font-bold">Internet Explorer(I)</span>
+      </div>
+
+      <hr class="border-gray-400 my-1" />
+
+      <div class="win-menu-item flex items-center space-x-3 px-3 py-2 cursor-pointer" data-target="win-minesweeper">
+        <svg viewBox="0 0 48 48" class="w-5 h-5 flex-shrink-0"><rect x="4" y="4" width="40" height="40" fill="#c0c0c0" stroke="#000"/><circle cx="24" cy="24" r="8" fill="#000"/><line x1="24" y1="10" x2="24" y2="38" stroke="#000" stroke-width="2"/></svg>
+        <span class="font-bold">踩地雷(S)</span>
+      </div>
+
+      <div class="win-menu-item flex items-center space-x-3 px-3 py-2 cursor-pointer" data-target="win-notepad">
+        <svg viewBox="0 0 48 48" class="w-5 h-5 flex-shrink-0"><rect x="8" y="4" width="32" height="40" fill="#fff" stroke="#000" stroke-width="1"/><line x1="12" y1="12" x2="36" y2="12" stroke="#add8e6"/></svg>
+        <span class="font-bold">記事本(N)</span>
+      </div>
+
+      <div class="win-menu-item flex items-center space-x-3 px-3 py-2 cursor-pointer" data-target="win-paint">
+        <svg viewBox="0 0 48 48" class="w-5 h-5 flex-shrink-0"><path d="M6 14 C6 8, 20 6, 26 12 C30 16, 42 16, 42 24 C42 34, 30 40, 20 40 Z" fill="#f5deb3" stroke="#8b4513" stroke-width="1.5"/><circle cx="14" cy="18" r="2.5" fill="#ff0000"/></svg>
+        <span class="font-bold">小畫家(A)</span>
+      </div>
+
+      <div class="win-menu-item flex items-center space-x-3 px-3 py-2 cursor-pointer" data-target="win-monitor">
+        <svg viewBox="0 0 48 48" class="w-5 h-5 flex-shrink-0"><rect x="4" y="6" width="40" height="30" fill="#c0c0c0" stroke="#000"/><path d="M6 30 L12 25 L18 28 L24 15 M16 36 w16 h4" stroke="#00ff00" fill="none"/></svg>
+        <span class="font-bold">效能監視器(P)</span>
+      </div>
+
+      <div class="win-menu-item flex items-center space-x-3 px-3 py-2 cursor-pointer" data-target="win-timer">
+        <svg viewBox="0 0 48 48" class="w-5 h-5 flex-shrink-0"><circle cx="24" cy="24" r="18" fill="#fff" stroke="#000"/><line x1="24" y1="24" x2="24" y2="14" stroke="#000"/></svg>
+        <span class="font-bold">時鐘計時器(C)</span>
+      </div>
+
+      <div class="win-menu-item flex items-center space-x-3 px-3 py-2 cursor-pointer" data-target="win-display-properties">
+        <svg viewBox="0 0 48 48" class="w-5 h-5 flex-shrink-0"><rect x="6" y="8" width="36" height="24" fill="#1084d0" stroke="#000"/><rect x="8" y="10" width="32" height="20" fill="#008080"/></svg>
+        <span class="font-bold">控制台 - 顯示(D)</span>
+      </div>
+
+      <hr class="border-gray-400 my-1" />
+
+      <div id="start-menu-shutdown" class="win-menu-item flex items-center space-x-3 px-3 py-2 cursor-pointer">
+        <svg viewBox="0 0 16 16" class="w-5 h-5 flex-shrink-0">
+          <circle cx="8" cy="8" r="6" fill="none" stroke="red" stroke-width="2"/>
+          <line x1="8" y1="2" x2="8" y2="8" stroke="red" stroke-width="2"/>
+        </svg>
+        <span class="font-bold">關閉系統(U)...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS 邏輯載入 -->
+  <script src="app.js"></script>
+  <script src="games.js"></script>
+  <script src="widgets.js"></script>
+  <script src="paint.js"></script>
+  <script src="screensaver.js"></script>
+</body>
+</html>

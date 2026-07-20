@@ -1,0 +1,269 @@
+/* Windows 98 Retro Style CSS */
+
+/* 引入像素風格與等寬字型 */
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+
+:root {
+  --win-bg: #c0c0c0;
+  --win-white: #ffffff;
+  --win-gray: #808080;
+  --win-dark-gray: #404040;
+  --win-black: #000000;
+  --win-teal: #008080;
+  --win-blue-active: #000080;
+  --win-blue-active-light: #1084d0;
+  --win-blue-inactive: #808080;
+  --win-blue-inactive-light: #b5b5b5;
+}
+
+body {
+  font-family: Tahoma, "MS Sans Serif", Arial, "Microsoft JhengHei", sans-serif;
+  background-color: var(--win-teal);
+  color: var(--win-black);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  user-select: none;
+  font-size: 14px;
+}
+
+/* 經典 3D Outset 邊框 (按鈕、視窗外框) */
+.win-outset {
+  background-color: var(--win-bg);
+  border-top: 1.5px solid var(--win-white);
+  border-left: 1.5px solid var(--win-white);
+  border-right: 1.5px solid var(--win-gray);
+  border-bottom: 1.5px solid var(--win-gray);
+  box-shadow: 1.5px 1.5px 0px 0px var(--win-black);
+}
+
+.win-outset-button {
+  background-color: var(--win-bg);
+  border-top: 1.5px solid var(--win-white);
+  border-left: 1.5px solid var(--win-white);
+  border-right: 1.5px solid var(--win-gray);
+  border-bottom: 1.5px solid var(--win-gray);
+  box-shadow: 1px 1px 0px 0px var(--win-black);
+}
+
+.win-outset-button:active:not(.disabled):not(:disabled) {
+  border-top: 1.5px solid var(--win-gray);
+  border-left: 1.5px solid var(--win-gray);
+  border-right: 1.5px solid var(--win-white);
+  border-bottom: 1.5px solid var(--win-white);
+  box-shadow: none;
+  padding-top: 2px;
+  padding-left: 2px;
+}
+
+/* 用於格式按鈕已按下狀態 */
+.win-outset-button.active-pressed {
+  border-top: 1.5px solid var(--win-gray) !important;
+  border-left: 1.5px solid var(--win-gray) !important;
+  border-right: 1.5px solid var(--win-white) !important;
+  border-bottom: 1.5px solid var(--win-white) !important;
+  background-color: #dfdfdf !important;
+  box-shadow: none !important;
+}
+
+/* 經典 3D Inset 邊框 (輸入框、凹陷狀態列) */
+.win-inset {
+  background-color: var(--win-white);
+  border-top: 1.5px solid var(--win-gray);
+  border-left: 1.5px solid var(--win-gray);
+  border-right: 1.5px solid var(--win-white);
+  border-bottom: 1.5px solid var(--win-white);
+  box-shadow: -1px -1px 0px 0px var(--win-black) inset;
+}
+
+/* 視窗狀態列專用 Inset */
+.win-status-inset {
+  border-top: 1px solid var(--win-gray);
+  border-left: 1px solid var(--win-gray);
+  border-right: 1px solid var(--win-white);
+  border-bottom: 1px solid var(--win-white);
+}
+
+/* 標題列漸層 */
+.win-titlebar {
+  background: linear-gradient(90deg, var(--win-blue-active), var(--win-blue-active-light));
+  color: var(--win-white);
+}
+
+.win-titlebar.inactive {
+  background: linear-gradient(90deg, var(--win-blue-inactive), var(--win-blue-inactive-light));
+  color: #dfdfdf;
+}
+
+/* 開始功能表項目 hover */
+.win-menu-item:hover {
+  background-color: #000080;
+  color: white;
+}
+
+/* 自訂滾動條 */
+::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+  background-color: #dfdfdf;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--win-bg);
+  border-top: 1.5px solid var(--win-white);
+  border-left: 1.5px solid var(--win-white);
+  border-right: 1.5px solid var(--win-gray);
+  border-bottom: 1.5px solid var(--win-gray);
+  box-shadow: 1px 1px 0px 0px var(--win-black);
+}
+
+::-webkit-scrollbar-button {
+  display: block;
+  height: 16px;
+  width: 16px;
+  background-color: var(--win-bg);
+  border-top: 1.5px solid var(--win-white);
+  border-left: 1.5px solid var(--win-white);
+  border-right: 1.5px solid var(--win-gray);
+  border-bottom: 1.5px solid var(--win-gray);
+  box-shadow: 1px 1px 0px 0px var(--win-black);
+}
+
+/* 吉祥物 Neon Glow & Shake 樣式 */
+.mascot-container {
+  transition: transform 0.2s ease;
+  cursor: grab;
+}
+
+.mascot-container:active {
+  cursor: grabbing;
+}
+
+.mascot-container:hover {
+  animation: mascot-shake 0.15s infinite linear, mascot-neon 3s infinite linear;
+}
+
+@keyframes mascot-neon {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px #ff007f) drop-shadow(0 0 15px #ff007f) drop-shadow(0 0 25px #ff007f);
+  }
+  20% {
+    filter: drop-shadow(0 0 8px #ff8c00) drop-shadow(0 0 15px #ff8c00) drop-shadow(0 0 25px #ff8c00);
+  }
+  40% {
+    filter: drop-shadow(0 0 8px #ffeb3b) drop-shadow(0 0 15px #ffeb3b) drop-shadow(0 0 25px #ffeb3b);
+  }
+  60% {
+    filter: drop-shadow(0 0 8px #00ff00) drop-shadow(0 0 15px #00ff00) drop-shadow(0 0 25px #00ff00);
+  }
+  80% {
+    filter: drop-shadow(0 0 8px #00ffff) drop-shadow(0 0 15px #00ffff) drop-shadow(0 0 25px #00ffff);
+  }
+}
+
+@keyframes mascot-shake {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  10% { transform: translate(-2px, -3px) rotate(-1.5deg); }
+  20% { transform: translate(-4px, 0px) rotate(1.5deg); }
+  30% { transform: translate(0px, 3px) rotate(0deg); }
+  40% { transform: translate(2px, -2px) rotate(1.5deg); }
+  50% { transform: translate(-2px, 3px) rotate(-1.5deg); }
+  60% { transform: translate(-4px, 2px) rotate(0deg); }
+  70% { transform: translate(3px, 2px) rotate(-1.5deg); }
+  80% { transform: translate(-2px, -2px) rotate(1.5deg); }
+  90% { transform: translate(3px, 3px) rotate(0deg); }
+}
+
+.win-focus-outline {
+  outline: 1px dotted var(--win-black);
+  outline-offset: -2px;
+}
+
+.icon-selected {
+  background-color: #000080;
+  color: white;
+}
+
+.icon-selected img, .icon-selected svg {
+  filter: brightness(0.5) sepia(1) hue-rotate(200deg) saturate(3);
+}
+
+/* 踩地雷樣式 */
+.mine-btn {
+  width: 24px;
+  height: 24px;
+  font-weight: bold;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.mine-btn.unrevealed {
+  border-top: 2px solid var(--win-white);
+  border-left: 2px solid var(--win-white);
+  border-right: 2px solid var(--win-gray);
+  border-bottom: 2px solid var(--win-gray);
+  background-color: var(--win-bg);
+}
+
+.mine-btn.revealed {
+  border-top: 1px solid var(--win-gray);
+  border-left: 1px solid var(--win-gray);
+  border-right: 1px solid #dfdfdf;
+  border-bottom: 1px solid #dfdfdf;
+  background-color: #c0c0c0;
+}
+
+.mine-1 { color: blue; }
+.mine-2 { color: green; }
+.mine-3 { color: red; }
+.mine-4 { color: darkblue; }
+.mine-5 { color: darkred; }
+.mine-6 { color: teal; }
+.mine-7 { color: black; }
+.mine-8 { color: gray; }
+
+.disabled-menu-item {
+  color: var(--win-gray);
+  text-shadow: 1px 1px 0px var(--win-white);
+  pointer-events: none;
+}
+
+/* ================= 模擬開機進度條動畫 ================= */
+@keyframes boot-loading {
+  0% { left: -64px; }
+  100% { left: 100%; }
+}
+
+#boot-progress-bar {
+  animation: boot-loading 2.2s infinite linear;
+}
+
+/* ================= 顏色選擇按鈕聚焦樣式 ================= */
+.color-select-btn.active-color {
+  outline: 2px solid black !important;
+  outline-offset: 1px;
+}
+
+/* ================= 視窗右下角經典拉伸手柄 (Resizer Handle) ================= */
+.resizer-handle {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 14px;
+  height: 14px;
+  cursor: se-resize;
+  background-image: linear-gradient(135deg, 
+    transparent 30%, 
+    #808080 30%, #808080 40%, 
+    transparent 40%, transparent 50%, 
+    #808080 50%, #808080 60%, 
+    transparent 60%, transparent 70%, 
+    #808080 70%, #808080 80%, 
+    transparent 80%
+  );
+  background-size: 100% 100%;
+  z-index: 2000;
+}

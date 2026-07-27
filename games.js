@@ -63,7 +63,10 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // 綁定點擊事件
         cell.addEventListener('mousedown', (e) => handleCellMouseDown(e, r, c));
-        cell.addEventListener('contextmenu', (e) => e.preventDefault()); // 停用右鍵選單
+        cell.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        }); // 停用右鍵選單並阻止冒泡至桌面選單
 
         mineGrid.appendChild(cell);
       }
@@ -72,6 +75,15 @@ document.addEventListener('DOMContentLoaded', () => {
     window.minesweeperGrid = grid;
     window.minesweeperRows = rows;
     window.minesweeperCols = cols;
+  }
+
+  // 避免踩地雷視窗區域彈出桌面右鍵選單
+  const winMinesweeper = document.getElementById('win-minesweeper');
+  if (winMinesweeper) {
+    winMinesweeper.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
   }
 
   // 鋪設地雷 (避開第一次點擊的格子及其周圍，提升遊戲體驗)
@@ -138,6 +150,27 @@ document.addEventListener('DOMContentLoaded', () => {
   function handleCellMouseDown(e, r, c) {
     if (isGameOver) return;
     
+    // 同時按下左右鍵 (e.buttons === 3) 或中鍵 (e.button === 1)，觸發雙擊快速開區
+    if ((e.buttons === 3) || (e.button === 1)) {
+      faceBtn.textContent = '😮';
+      highlightNeighbors(r, c, true);
+
+      const mouseUpHandler = () => {
+        faceBtn.textContent = '😊';
+        highlightNeighbors(r, c, false);
+        chordCell(r, c);
+        document.removeEventListener('mouseup', mouseUpHandler);
+      };
+      document.addEventListener('mouseup', mouseUpHandler);
+      return;
+    }
+    
+    // 滑鼠右鍵 (e.button === 2) 且無雙鍵同擊
+    if (e.button === 2) {
+      toggleFlag(r, c);
+      return;
+    }
+
     // 滑鼠左鍵 (e.button === 0) 且無 Flag
     if (e.button === 0 && grid[r][c].isFlagged !== 1) {
       faceBtn.textContent = '😮';
@@ -148,25 +181,6 @@ document.addEventListener('DOMContentLoaded', () => {
           revealCell(r, c);
           document.removeEventListener('mouseup', mouseUpHandler);
         }
-      };
-      document.addEventListener('mouseup', mouseUpHandler);
-    }
-    
-    // 滑鼠右鍵 (e.button === 2)
-    else if (e.button === 2) {
-      toggleFlag(r, c);
-    }
-    
-    // 同時按下左右鍵 (或中鍵 e.button === 1)，觸發雙擊快速開區
-    if ((e.buttons === 3) || (e.button === 1)) {
-      faceBtn.textContent = '😮';
-      highlightNeighbors(r, c, true);
-
-      const mouseUpHandler = () => {
-        faceBtn.textContent = '😊';
-        highlightNeighbors(r, c, false);
-        chordCell(r, c);
-        document.removeEventListener('mouseup', mouseUpHandler);
       };
       document.addEventListener('mouseup', mouseUpHandler);
     }
